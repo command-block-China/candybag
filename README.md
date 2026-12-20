@@ -82,6 +82,15 @@ clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm   # 或重跑 
 | `candybag secret` | 藏着一只猫（`candybag cat` 也行） |
 | `candybag roulette` | 彩蛋轮盘，转速不均匀 |
 | `candybag matrix` | 终端字符雨 |
+| `candybag hack` | 假入侵滚屏，最后坦白「开玩笑的」 |
+| `candybag train` | 一列火车横穿终端（致敬 `sl`，别名 `candybag sl`） |
+| `candybag coffee` | 一杯会冒热气的 ASCII 咖啡 |
+| `candybag coin` | 抛硬币 + 一句今日建议 |
+| `candybag dice` | 掷骰子，带滚动动画 |
+| `candybag progress` | 假安装进度条（装了个寂寞） |
+| `candybag luck` | 今日运势，种子是当天日期，一天内稳定 |
+| `candybag crt` | 老式显示器关机的收缩特效 |
+| `candybag weather` | 终端市天气预报 |
 | `candybag badapple` | 提示你改用 `ba`（WASM 跑不了 python） |
 | `ba` / `badapple` | Bad Apple 字符动画 |
 

@@ -205,6 +205,239 @@ static void egg_badapple_hint(void) {
     line();
 }
 
+
+/* 9. 假入侵 ------------------------------------------------------------ */
+static void egg_hack(void) {
+    static const char *steps[] = {
+        "[*] 扫描目标 192.168.%d.%d ...",
+        "[+] 22/tcp 开放 (ssh)",
+        "[+] 443/tcp 开放 (https)",
+        "[!] 防火墙规则有点随缘，绕一下",
+        "[*] 抓包中，已捕获 %d 个包",
+        "[+] 哈希 0x%04x%04x 命中字典：hunter2",
+        "[*] 提权中 ...",
+        "[+] 已获得 root（并不是）",
+        "[*] 正在把你的壁纸换成猫 ...",
+        "[!] 检测到良心，进程已终止",
+    };
+    int n = (int)(sizeof(steps) / sizeof(steps[0]));
+    printf(ESC "[2J" ESC "[H");
+    printf(GREEN "root@a-shell" RESET ":" BLUE "~" RESET "# ./hack --target=phone\n\n");
+    for (int i = 0; i < 16; i++) {
+        const char *t = steps[rand() % n];
+        if (strstr(t, "%04x")) {
+            printf(GREEN); printf(t, rand() & 0xFFFF, rand() & 0xFFFF); printf(RESET "\n");
+        } else if (strstr(t, "%d.%d")) {
+            printf(GRAY); printf(t, rand() % 255, rand() % 255); printf(RESET "\n");
+        } else if (strstr(t, "%d")) {
+            printf(GRAY); printf(t, 1000 + rand() % 9000); printf(RESET "\n");
+        } else {
+            printf("%s%s\n", strstr(t, "[!]") ? YELLOW : GREEN, t);
+            printf(RESET);
+        }
+        fflush(stdout);
+        msleep(120 + rand() % 180);
+    }
+    printf("\n" ESC "[41m" ESC "[97m" BOLD "  ACCESS  GRANTED  " RESET "\n");
+    msleep(700);
+    printf(DIM "\n……开玩笑的。你的手机好好的，壁纸也还在。" RESET "\n");
+    line();
+}
+
+/* 10. 火车过站 --------------------------------------------------------- */
+static void egg_train(void) {
+    static const char *art[4] = {
+        "      __________      ",
+        "  ___|  ________|___  ",
+        " |___|_|        |___| ",
+        "  (o)            (o)  "
+    };
+    int len = (int)strlen(art[0]);
+    int width = 60;
+    printf(ESC "[2J" ESC "[H");
+    for (int x = width; x > -len; x -= 2) {
+        printf(ESC "[H");
+        for (int r = 0; r < 4; r++) {
+            int pad = x > 0 ? x : 0;
+            const char *body = x < 0 ? art[r] - x : art[r];
+            for (int i = 0; i < pad; i++) putchar(' ');
+            printf("%s" ESC "[K\n", body);
+        }
+        fflush(stdout);
+        msleep(35);
+    }
+    printf(ESC "[H" ESC "[J");
+    printf(DIM "（致敬 sl。这列火车不载人，也不耽误你上班。）" RESET "\n");
+    line();
+}
+
+/* 11. 一杯咖啡 --------------------------------------------------------- */
+static void egg_coffee(void) {
+    static const char *steam[3][3] = {
+        {"   ( (   ", "    ) )  ", "   ( (   "},
+        {"   ) )   ", "  ( (    ", "   ) )   "},
+        {"  ( (    ", "   ) )   ", "  ( (    "},
+    };
+    printf("\n");
+    for (int f = 0; f < 6; f++) {
+        if (f) printf(ESC "[4A");
+        for (int i = 0; i < 3; i++)
+            printf(YELLOW "%s" RESET "\n", steam[f % 3][i]);
+        putchar('\n');
+        fflush(stdout);
+        msleep(260);
+    }
+    printf(GRAY "    ........\n");
+    printf("    |      |]\n");
+    printf("    \\      /\n");
+    printf("     `----'\n" RESET);
+    printf("\n你的咖啡好了。可惜它是画出来的。\n");
+    line();
+}
+
+/* 12. 抛硬币 ----------------------------------------------------------- */
+static void egg_coin(void) {
+    static const char *frames[] = {"( - )", "( | )", "( O )", "( | )"};
+    printf("\n  ");
+    for (int i = 0; i < 14; i++) {
+        printf("\r  " BOLD YELLOW "%s" RESET, frames[i % 4]);
+        fflush(stdout);
+        msleep(60 + i * 12);
+    }
+    int head = rand() & 1;
+    printf("\r  " BOLD "%s —— %s" RESET "\n\n", head ? "正面" : "反面",
+           head ? "今天适合先做最难的那件事。" : "今天适合先把桌面收拾了。");
+    line();
+}
+
+/* 13. 掷骰子 ----------------------------------------------------------- */
+static void egg_dice(void) {
+    static const char *faces[6][5] = {
+        {"+-----+", "|     |", "|  o  |", "|     |", "+-----+"},
+        {"+-----+", "| o   |", "|     |", "|   o |", "+-----+"},
+        {"+-----+", "| o   |", "|  o  |", "|   o |", "+-----+"},
+        {"+-----+", "| o o |", "|     |", "| o o |", "+-----+"},
+        {"+-----+", "| o o |", "|  o  |", "| o o |", "+-----+"},
+        {"+-----+", "| o o |", "| o o |", "| o o |", "+-----+"},
+    };
+    printf("\n");
+    for (int f = 0; f < 8; f++) {
+        int v = rand() % 6;
+        if (f) printf(ESC "[5A");
+        for (int r = 0; r < 5; r++)
+            printf("   " CYAN "%s" RESET "\n", faces[v][r]);
+        fflush(stdout);
+        msleep(70 + f * 25);
+    }
+    int v = rand() % 6;
+    printf(ESC "[5A");
+    for (int r = 0; r < 5; r++)
+        printf("   " BOLD YELLOW "%s" RESET "\n", faces[v][r]);
+    printf("\n   掷出 " BOLD "%d" RESET " 点。\n", v + 1);
+    line();
+}
+
+/* 14. 假安装进度条 ----------------------------------------------------- */
+static void egg_progress(void) {
+    static const char *stages[] = {
+        "解压宇宙基础包",
+        "编译量子内核",
+        "下载更多内存",
+        "重写物理定律",
+        "校准你的耐心",
+    };
+    int n = (int)(sizeof(stages) / sizeof(stages[0]));
+    printf("\n");
+    for (int s = 0; s < n; s++) {
+        printf("  [%d/%d] %s\n  ", s + 1, n, stages[s]);
+        for (int p = 0; p <= 20; p++) {
+            printf("\r  ");
+            for (int i = 0; i < 20; i++) putchar(i < p ? '#' : '.');
+            printf(" %3d%%", p * 5);
+            fflush(stdout);
+            msleep(8 + rand() % 60);
+        }
+        printf("\n");
+    }
+    printf("\n" GREEN "安装完成。" RESET "\n");
+    printf(DIM "（实际上什么也没安装，磁盘占用 0 字节。）" RESET "\n");
+    line();
+}
+
+/* 15. 今日运势 --------------------------------------------------------- */
+static void egg_luck(void) {
+    static const char *mood[] = {
+        "大吉", "中吉", "小吉", "平", "末吉", "凶（但没人在意）"
+    };
+    static const char *advice[] = {
+        "今天写下的代码，明天会成为别人的谜题。",
+        "适合备份，不适合 rm -rf。",
+        "有人会在你身后看你屏幕，请把窗口调小。",
+        "今日宜早睡，忌硬撑。",
+        "会有一个 bug 自己消失，别问为什么。",
+        "你的终端今天心情不错，可以多敲两条命令。",
+        "别在深夜重构，你会恨早上的自己。",
+        "今天适合把「以后再说」的事做掉一件。",
+    };
+    int mn = (int)(sizeof(mood) / sizeof(mood[0]));
+    int an = (int)(sizeof(advice) / sizeof(advice[0]));
+    /* 用「第几天」做种子：同一天反复问，答案稳定 */
+    srand((unsigned)(time(NULL) / 86400));
+    int m = rand() % mn;
+    printf("\n  " BOLD "今日运势：%s" RESET "\n\n", mood[m]);
+    printf("  %s\n\n", advice[rand() % an]);
+    printf(DIM "  （种子来自今天的日期，明天会自动换一份。）" RESET "\n");
+    line();
+    srand((unsigned)time(NULL) ^ (unsigned)(size_t)&m);   /* 恢复随机性 */
+}
+
+/* 16. 关机特效 --------------------------------------------------------- */
+static void egg_crt(void) {
+    printf(ESC "[2J" ESC "[H");
+    for (int rows = 12; rows > 0; rows /= 2) {
+        printf(ESC "[H");
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < 56; c++) printf(GRAY "▒" RESET);
+            putchar('\n');
+        }
+        fflush(stdout);
+        msleep(180);
+    }
+    printf(ESC "[H" ESC "[2J");
+    printf(DIM "  ▪\n" RESET);
+    msleep(400);
+    printf(ESC "[2J" ESC "[H");
+    printf(GRAY "  signal lost." RESET "\n\n");
+    printf("  别担心，屏幕没坏，你的手机也没关机。\n");
+    line();
+}
+
+/* 17. 天气预报 --------------------------------------------------------- */
+static void egg_weather(void) {
+    static const char *sky[] = {
+        "   \\ . /      ", "  - ( ) -     ", "   / ' \\      "
+    };
+    static const char *report[] = {
+        "晴，气温 22°C，体感像周五下午。",
+        "多云，局部地区会有 bug 落下。",
+        "小雨，建议带伞，也建议带备份。",
+        "大风，注意你的窗口别被吹跑。",
+        "雾，能见度低，看不清前路很正常。",
+    };
+    static const char *city[] = {
+        "终端市", "壳区", "光标县", "缓冲镇", "沙箱港"
+    };
+    int rn = (int)(sizeof(report) / sizeof(report[0]));
+    int cn = (int)(sizeof(city) / sizeof(city[0]));
+
+    printf("\n");
+    for (int i = 0; i < 3; i++) printf(CYAN "%s" RESET "\n", sky[i]);
+    printf("\n  " BOLD "%s" RESET " 今日天气\n", city[rand() % cn]);
+    printf("  %s\n\n", report[rand() % rn]);
+    printf(DIM "  数据来源：一台不太可靠的想象力。\n" RESET);
+    line();
+}
+
 static void show_list(void) {
     printf("\n" BOLD "candybag" RESET " —— 一个装满彩蛋的命令行口袋\n\n");
     printf("  ghost      幽灵终端：假装有人路过\n");
@@ -214,6 +447,15 @@ static void show_list(void) {
     printf("  secret     藏着一只猫\n");
     printf("  roulette   彩蛋轮盘\n");
     printf("  matrix     终端字符雨\n");
+    printf("  hack       假入侵滚屏（最后会坦白）\n");
+    printf("  train      一列火车横穿终端\n");
+    printf("  coffee     画一杯会冒热气的咖啡\n");
+    printf("  coin       抛硬币\n");
+    printf("  dice       掷骰子\n");
+    printf("  progress   假安装进度条\n");
+    printf("  luck       今日运势（按日期固定）\n");
+    printf("  crt        关机特效\n");
+    printf("  weather    终端市天气预报\n");
     printf("  random     随机触发一个彩蛋\n");
     printf("  list       显示这个菜单\n");
     printf("  help       用法说明\n\n");
@@ -224,6 +466,7 @@ static void show_list(void) {
 static void show_help(void) {
     printf("\n用法：candybag <子命令>\n\n");
     printf("  ghost | potato | crash | wisdom | secret | roulette | matrix\n");
+    printf("  hack | train | coffee | coin | dice | progress | luck | crt | weather\n");
     printf("  random   随机触发一个彩蛋\n");
     printf("  list     列出全部彩蛋\n");
     printf("  help     显示这段帮助\n\n");
@@ -240,6 +483,15 @@ static int dispatch(const char *name) {
     if (!strcmp(name, "secret") || !strcmp(name, "cat")) { egg_cat(); return 1; }
     if (!strcmp(name, "roulette")) { egg_roulette(); return 1; }
     if (!strcmp(name, "matrix"))   { egg_matrix();   return 1; }
+    if (!strcmp(name, "hack"))     { egg_hack();     return 1; }
+    if (!strcmp(name, "train") || !strcmp(name, "sl")) { egg_train(); return 1; }
+    if (!strcmp(name, "coffee"))   { egg_coffee();   return 1; }
+    if (!strcmp(name, "coin"))     { egg_coin();     return 1; }
+    if (!strcmp(name, "dice"))     { egg_dice();     return 1; }
+    if (!strcmp(name, "progress")) { egg_progress(); return 1; }
+    if (!strcmp(name, "luck"))     { egg_luck();     return 1; }
+    if (!strcmp(name, "crt"))      { egg_crt();      return 1; }
+    if (!strcmp(name, "weather"))  { egg_weather();  return 1; }
     if (!strcmp(name, "ba") || !strcmp(name, "badapple")) {
         egg_badapple_hint(); return 1;
     }
@@ -252,7 +504,9 @@ static int dispatch(const char *name) {
 
 int main(int argc, char **argv) {
     static const char *eggs[] = {
-        "ghost", "potato", "crash", "wisdom", "secret", "roulette", "matrix"
+        "ghost", "potato", "crash", "wisdom", "secret", "roulette", "matrix",
+        "hack", "train", "coffee", "coin", "dice", "progress", "luck", "crt",
+        "weather"
     };
     int egg_n = (int)(sizeof(eggs) / sizeof(eggs[0]));
 
