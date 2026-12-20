@@ -1,0 +1,40 @@
+#!/bin/sh
+# yay —— 屏幕撒彩带，慢慢飘落（a-shell 单条命令，和 ba / maze 一样用法）
+# 由 candybag 扩展包安装到 ~/Documents/bin/yay
+# 用法：yay
+
+DOC="$HOME/Documents"
+PY="$DOC/yay.py"
+
+# 第一次运行会自动把本体取回来，所以装的时候只要这一个命令文件
+if [ ! -s "$PY" ]; then
+    echo "第一次运行，正在取 yay.py ..."
+    for _u in \
+        "https://github.com/command-block-China/candybag/raw/refs/heads/main/yay.py" \
+        "https://cdn.jsdelivr.net/gh/command-block-China/candybag@main/yay.py" \
+        "https://raw.githubusercontent.com/command-block-China/candybag/main/yay.py"; do
+        rm -f "$PY"
+        curl -L --max-time 60 -o "$PY" "$_u" 2>/dev/null
+        if [ -s "$PY" ] && grep -q "python" "$PY" 2>/dev/null \
+            && ! grep -qiE '^ *(<!doctype|<html|404:|error|Couldn.t find)' "$PY" 2>/dev/null; then
+            break
+        fi
+        rm -f "$PY"
+    done
+fi
+
+if [ ! -s "$PY" ]; then
+    echo "取不到 $PY"
+    echo "手动下载这个文件，放到 ~/Documents/ 下，再敲 yay："
+    echo "  https://github.com/command-block-China/candybag/raw/refs/heads/main/yay.py"
+    exit 1
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "提示：没有 python3，先运行 pkg install python3"
+    exit 1
+fi
+
+cd "$DOC" || exit 1
+
+exec python3 "$PY" "$@"
