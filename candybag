@@ -1,24 +1,22 @@
 #!/bin/sh
-# candybag —— 彩蛋口袋启动器
-# 默认用 python3 跑 candybag.py（不需要编译，最稳）；
-# 想强制跑 WebAssembly 版本：CB_USE_WASM=1 candybag list
+# candybag —— 彩蛋口袋启动器（a-shell）
+# 由 candybag 扩展包安装到 ~/Documents/bin/candybag
+# 用法：candybag [彩蛋名]
+
 DOC="$HOME/Documents"
-WASM="$DOC/bin/candybag.wasm"
 PY="$DOC/candybag.py"
 
-if [ "$CB_USE_WASM" = "1" ] && [ -f "$WASM" ]; then
-    exec "$WASM" "$@"
+if [ ! -f "$PY" ]; then
+    echo "找不到 $PY"
+    echo "请重新运行 install.sh，或把 candybag.py 放到 ~/Documents/ 下。"
+    exit 1
 fi
 
-if command -v python3 >/dev/null 2>&1 && [ -f "$PY" ]; then
-    exec python3 "$PY" "$@"
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "提示：没有 python3，先运行 pkg install python3"
+    exit 1
 fi
 
-if [ -f "$WASM" ]; then
-    exec "$WASM" "$@"
-fi
+cd "$DOC" || exit 1
 
-echo "candybag: 既没有 python3，也没编译出 candybag.wasm"
-echo "  装 python3：pkg install python3"
-echo "  或重跑安装：sh ~/Documents/install.sh"
-exit 1
+exec python3 "$PY" "$@"
