@@ -10,12 +10,12 @@ BRANCH="main"
 
 # ---------------------------------------------------------------
 # 国内网络下 raw.githubusercontent.com 经常打不开，所以按顺序试这几个镜像：
-# 直连 → jsDelivr → ghproxy → gh-proxy
+# 直连 → jsDelivr → gh-proxy → ghproxy
 MIRRORS="
 https://raw.githubusercontent.com/$REPO/$BRANCH
 https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
-https://ghproxy.net/https://raw.githubusercontent.com/$REPO/$BRANCH
 https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
+https://ghproxy.net/https://raw.githubusercontent.com/$REPO/$BRANCH
 "
 # ---------------------------------------------------------------
 
@@ -35,7 +35,8 @@ fetch() {
     for _m in $MIRRORS; do
         rm -f "$_dest"
         curl -L --max-time 90 -o "$_dest" "$_m/$_name" 2>/dev/null
-        if [ -s "$_dest" ]; then
+        # 镜像挂了会返回 404/500 的 HTML 页面，别把它当文件
+        if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|500:|error)' "$_dest"; then
             ok "$_name（来自 $_m）"
             return 0
         fi
