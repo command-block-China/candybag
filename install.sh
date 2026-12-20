@@ -51,19 +51,54 @@ say "取 candybag.c"
 fetch candybag.c "$DOC/candybag.c" || warn "没有源码就没法编译，检查 REPO 是不是填对了：$REPO"
 
 # ---------- 2. 编译 ----------
+# a-Shell 自带的 clang 默认目标是 iOS 原生（Mach-O），直接 clang x.c -o x.wasm
+# 产出的是原生二进制，a-Shell 加载时会报错。必须显式指定 wasm32-wasi 目标，
+# 编完再用魔数 \0asm 验一遍，确认真的是 WebAssembly。
+is_wasm() {
+    [ -s "$1" ] || return 1
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import sys;sys.exit(0 if open(sys.argv[1],"rb").read(4)==b"\x00asm" else 1)' "$1"
+    else
+        return 0
+    fi
+}
+
+build_wasm() {
+    _log="$DOC/.cb_build.log"
+    : > "$_log"
+    _n=0
+    for _flags in \
+        "-O2 -target wasm32-wasi" \
+        "-O2 -target wasm32-wasi -DCB_NO_SLEEP" \
+        "-O2 -target wasm32-wasi -Wl,--export-all" \
+        "-O2 -target wasm32-wasi -DCB_NO_SLEEP -Wl,--export-all"; do
+        _n=$((_n + 1))
+        rm -f "$BIN/candybag.wasm"
+        clang $_flags "$DOC/candybag.c" -o "$BIN/candybag.wasm" 2>>"$_log" \
+            && is_wasm "$BIN/candybag.wasm" \
+            && { ok "编译成功（clang $_flags）"; return 0; }
+        warn "第 $_n 组参数不行，换下一组"
+    done
+    rm -f "$BIN/candybag.wasm"
+    return 1
+}
+
 if [ -f "$DOC/candybag.c" ]; then
     if command -v clang >/dev/null 2>&1; then
         say "编译 candybag.wasm"
-        if clang -O2 "$DOC/candybag.c" -o "$BIN/candybag.wasm" 2>/dev/null; then
-            ok "编译成功"
+        if build_wasm; then
+            chmod +x "$BIN/candybag.wasm"
         else
-            warn "首次编译失败，改用 -DCB_NO_SLEEP 重试"
-            clang -O2 -DCB_NO_SLEEP "$DOC/candybag.c" -o "$BIN/candybag.wasm" \
-                && ok "降级编译成功" || warn "编译失败，把报错发我"
+            if [ -s "$DOC/.cb_build.log" ]; then
+                warn "编译没成功，日志最后 10 行："
+                tail -10 "$DOC/.cb_build.log"
+            else
+                warn "编译器没报错，但产物不是 wasm（目标架构不对）"
+            fi
+            warn "把上面这几行发我，我按你的 clang 版本改参数"
         fi
-        [ -f "$BIN/candybag.wasm" ] && chmod +x "$BIN/candybag.wasm"
     else
-        warn "找不到 clang（a-Shell 一般自带）"
+        warn "找不到 clang（a-Shell 一般自带；精简版先 pkg install clang）"
     fi
 fi
 
@@ -102,3 +137,5 @@ echo "    candybag           # 随机来一个"
 echo "    candybag yay       # 撒彩带"
 echo "    maze               # 极光迷宫小游戏"
 echo "    ba                 # Bad Apple（首次要等 1-2 分钟转换）"
+
+command -v candybag >/dev/null 2>&1 || warn 'candybag 还不在 PATH：先敲 export PATH="$HOME/Documents/bin:$PATH"，然后重启 a-Shell'
