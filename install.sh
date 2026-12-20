@@ -121,11 +121,13 @@ chmod +x "$BIN/ba" "$BIN/badapple" 2>/dev/null
 say "取 badapple.py / maze.py"
 fetch badapple.py "$DOC/badapple.py"
 fetch maze.py "$DOC/maze.py"
+fetch yay.py "$DOC/yay.py"
 
 # ---------- 4b. maze 命令 ----------
-say "取 maze"
+say "取 maze / yay"
 fetch maze "$BIN/maze"
-chmod +x "$BIN/maze" 2>/dev/null
+fetch yay "$BIN/yay"
+chmod +x "$BIN/maze" "$BIN/yay" 2>/dev/null
 
 # ---------- 5. 视频 ----------
 if [ -f "$DOC/badapple.mp4" ]; then
@@ -143,7 +145,8 @@ echo
 say "装完了，试试："
 echo "    candybag list      # 全部彩蛋"
 echo "    candybag           # 随机来一个"
-echo "    candybag yay       # 撒彩带"
+echo "    candybag yay       # 撒彩带（candybag 里）"
+echo "    yay                # 撒彩带（独立命令，和 ba / maze 一样）"
 echo "    maze               # 极光迷宫小游戏"
 echo "    ba                 # Bad Apple（首次要等 1-2 分钟转换）"
 

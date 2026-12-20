@@ -64,8 +64,9 @@ if [ -f "$DOC/candybag.c" ]; then
         if build_wasm; then
             chmod +x "$BIN/candybag.wasm"
         else
+            warn "wasm 没编出来 —— 不影响使用，等一下会装 Python 版 candybag"
             if [ -s "$DOC/.cb_build.log" ]; then
-                warn "编译没成功，日志最后 10 行："
+                warn "编译日志最后 10 行（想看原因就看）："
                 tail -10 "$DOC/.cb_build.log"
             else
                 warn "编译器没报错，但产物不是 wasm（目标架构不对）"
@@ -77,8 +78,23 @@ if [ -f "$DOC/candybag.c" ]; then
     fi
 fi
 
+# ---------- 2c. candybag 本体（python 版，不依赖编译）----------
+if [ -f "$HERE/candybag.py" ]; then
+    cp "$HERE/candybag.py" "$DOC/candybag.py"
+    ok "candybag.py -> ~/Documents/candybag.py"
+else
+    warn "缺少 candybag.py"
+fi
+if [ -f "$HERE/candybag" ]; then
+    cp "$HERE/candybag" "$BIN/candybag"
+    chmod +x "$BIN/candybag"
+    ok "candybag -> ~/Documents/bin/candybag"
+else
+    warn "缺少 candybag 启动器"
+fi
+
 # ---------- 3. ba / badapple / maze ----------
-for cmd in ba badapple maze; do
+for cmd in ba badapple maze yay; do
     if [ -f "$HERE/$cmd" ]; then
         cp "$HERE/$cmd" "$BIN/$cmd"
         chmod +x "$BIN/$cmd"
@@ -89,7 +105,7 @@ for cmd in ba badapple maze; do
 done
 
 # ---------- 4. badapple.py / maze.py ----------
-for pyf in badapple.py maze.py; do
+for pyf in badapple.py maze.py yay.py; do
     if [ -f "$HERE/$pyf" ]; then
         cp "$HERE/$pyf" "$DOC/$pyf"
         ok "$pyf -> ~/Documents/$pyf"

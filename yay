@@ -10,9 +10,9 @@ PY="$DOC/yay.py"
 if [ ! -s "$PY" ]; then
     echo "第一次运行，正在取 yay.py ..."
     for _u in \
+        "https://raw.githubusercontent.com/command-block-China/candybag/main/yay.py?v=2" \
         "https://github.com/command-block-China/candybag/raw/refs/heads/main/yay.py" \
-        "https://cdn.jsdelivr.net/gh/command-block-China/candybag@main/yay.py" \
-        "https://raw.githubusercontent.com/command-block-China/candybag/main/yay.py"; do
+        "https://cdn.jsdelivr.net/gh/command-block-China/candybag@main/yay.py"; do
         rm -f "$PY"
         curl -L --max-time 60 -o "$PY" "$_u" 2>/dev/null
         if [ -s "$PY" ] && grep -q "python" "$PY" 2>/dev/null \

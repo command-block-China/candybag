@@ -13,6 +13,8 @@
 | `ba` | Bad Apple 启动器（shell 脚本） | `~/Documents/bin/ba` |
 | `badapple` | `ba` 的别名 | `~/Documents/bin/badapple` |
 | `maze` | 极光迷宫启动器 | `~/Documents/bin/maze` |
+| `yay` | 撒彩带启动器（独立命令，和 ba / maze 一样） | `~/Documents/bin/yay` |
+| `yay.py` | 撒彩带本体（纯 Python） | `~/Documents/yay.py` |
 | `maze.py` | 极光迷宫本体（会自动判断单键/指令模式） | `~/Documents/maze.py` |
 | `badapple.py` | 字符动画播放器（音轨、终端宽度都修过了） | `~/Documents/badapple.py` |
 | `badapple.mp4` | 视频（512×384, 30fps, 219 秒, 13.8MB） | `~/Documents/badapple.mp4` |
@@ -99,6 +101,7 @@ clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm   # 或重跑 
 | `candybag badapple` | 提示你改用 `ba`（WASM 跑不了 python） |
 | `ba` / `badapple` | Bad Apple 字符动画 |
 | `maze` | 极光迷宫小游戏（WASD 走迷宫，R 重开，L 改大小） |
+| `yay` | 撒彩带，从屏幕上方慢慢飘落（独立命令，不用 candybag 前缀） |
 
 所有彩蛋都有停顿和逐字输出，不是一下子糊满屏幕。
 
