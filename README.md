@@ -1,3 +1,144 @@
-# candybag
+# candybag —— a-shell 彩蛋扩展包
 
-a-shell easter-egg pack.
+一个命令，一堆没用的但好玩的彩蛋。外加一个 `ba` 专门放 Bad Apple 字符动画。
+
+## 包里有什么
+
+| 文件 | 作用 | 装到哪 |
+|---|---|---|
+| `candybag.c` | 全部彩蛋的源码（单文件） | `~/Documents/candybag.c` |
+| `candybag.wasm` | 编译产物，**在设备上用 clang 编译**，不用你本地编 | `~/Documents/bin/candybag.wasm` |
+| `ba` | Bad Apple 启动器（shell 脚本） | `~/Documents/bin/ba` |
+| `badapple` | `ba` 的别名 | `~/Documents/bin/badapple` |
+| `badapple.py` | 字符动画播放器（音轨、终端宽度都修过了） | `~/Documents/badapple.py` |
+| `badapple.mp4` | 视频（512×384, 30fps, 219 秒, 13.8MB） | `~/Documents/badapple.mp4` |
+| `install_local.sh` | **离线安装**：文件已在手机上，一点网都不用 | 不用装，跑一次 |
+| `install.sh` | **联网安装**：从 GitHub 拉，带国内镜像 | 不用装，跑一次 |
+
+**为什么 `ba` 不能做成 `candybag ba`：** a-shell 的 WASM 沙箱里没有 `fork`/`exec`，`candybag.wasm` 没法启动 `python3`。所以彩蛋归彩蛋（WASM），Bad Apple 归 Bad Apple（shell 脚本调 python3）。
+
+---
+
+## 路线 A：离线安装（推荐，不需要 GitHub、不需要联网）
+
+适合：文件已经在这台手机上，或者 GitHub 打不开。
+
+1. 把 `candybag.c`、`ba`、`badapple`、`badapple.py`、`badapple.mp4`、`install_local.sh` 下载到手机；
+2. 打开「文件」App → 「我的 iPhone」→ **a-Shell** → 进入 `Documents`，把上面这些全丢进去；
+3. 回到 a-Shell，敲：
+
+   ```sh
+   cd ~/Documents
+   sh install_local.sh
+   ```
+
+脚本会自己编译 `candybag.wasm`、装 `ba`/`badapple` 到 `bin/`、放好 py 和视频、检查 ffmpeg。编译失败会自动加 `-DCB_NO_SLEEP` 重试一次（给缺 `nanosleep` 的工具链兜底）。全程不访问网络。
+
+---
+
+## 路线 B：GitHub 仓库 + 联网安装
+
+适合：想分享给别人，或者以后想改代码自动更新。
+
+1. 新建一个 public 仓库，根目录放：`candybag.c`、`ba`、`badapple`、`badapple.py`、`badapple.mp4`、`install.sh`、`README.md`；
+2. 打开 `install.sh`，把第 8 行的 `REPO="USER/REPO"` 改成你的用户名和仓库名；
+3. 提交后，在 a-shell 里：
+
+   ```sh
+   curl -L https://raw.githubusercontent.com/你的用户名/你的仓库名/master/install.sh | sh
+   ```
+
+### 关于国内网络
+
+`raw.githubusercontent.com` 在国内经常连不上，所以 `install.sh` 里的 `MIRRORS` 会按顺序自动试四个源：
+
+```
+raw.githubusercontent.com  →  cdn.jsdelivr.net/gh  →  ghproxy.net  →  gh-proxy.com
+```
+
+哪一个先通就用哪一个，脚本会打印实际生效的镜像。四个全挂就走路线 A。
+
+> 13.8MB 的视频走镜像会慢。想快就把 `badapple.mp4` 传到仓库的 **Releases**，然后手动 `curl -o ~/Documents/badapple.mp4 <Release 链接>`，其余文件用脚本装。
+
+---
+
+## 能玩什么
+
+| 命令 | 效果 |
+|---|---|
+| `candybag` | 随机来一个（默认行为） |
+| `candybag list` | 全部彩蛋菜单 |
+| `candybag ghost` | 幽灵终端：假装有个 ghost 在你机器上敲过命令 |
+| `candybag potato` | 系统土豆化，带进度条 |
+| `candybag crash` | 假内核崩溃，最后告诉你「开玩笑的」 |
+| `candybag wisdom` | 终端贤者随机语录 |
+| `candybag secret` | 藏着一只猫（`candybag cat` 也行） |
+| `candybag roulette` | 彩蛋轮盘，转速不均匀 |
+| `candybag matrix` | 终端字符雨 |
+| `candybag badapple` | 提示你改用 `ba`（WASM 跑不了 python） |
+| `ba` / `badapple` | Bad Apple 字符动画 |
+
+所有彩蛋都有停顿和逐字输出，不是一下子糊满屏幕。
+
+## Bad Apple 的可调参数
+
+```sh
+ba                  # 全屏播放（宽度自动适配终端，最多 107 列）
+ba --width 80       # 手动限制宽度
+ba --fps 24         # 改帧率（默认 20）
+ba --no-audio       # 静音
+ba --rebuild        # 强制重新转换视频帧
+ba --sync 0.4       # 画面抢跑 0.4 秒，用来对音画不同步
+ba --test 30        # 只渲染 30 帧就退出（自检用）
+```
+
+第一次运行会用 ffmpeg 把视频转成原始灰度帧（约 1–2 分钟，终端里会滚 ffmpeg 的进度），之后走缓存，秒开。
+
+**换了终端宽度或帧率**会自动重新转一次，因为缓存按 `宽×高@帧率` 记。缓存文件是 `~/Documents/badapple_frames.raw`（约 6–19MB）和 `badapple_frames.meta`，不想要了直接 `rm`。音轨会被抽成 `~/Documents/badapple.m4a`（约 3.4MB），也只抽一次。
+
+## 依赖
+
+- `candybag`：无（`clang` 只在安装时用一次，a-shell 自带）
+- `ba`：`ffmpeg`（`pkg install ffmpeg`）+ a-shell 自带的 `play`
+
+## 自己加彩蛋
+
+在 `candybag.c` 里照 `egg_cat()` 的写法加一个函数，然后两处各加一行：
+
+```c
+/* dispatch() 里 */
+if (!strcmp(name, "mine")) { egg_mine(); return 1; }
+
+/* main() 顶部的 eggs[] 里，加进去才会被 random 抽到 */
+```
+
+改完重新编译：
+
+```sh
+clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm
+```
+
+## 常见问题
+
+**编译报 `nanosleep` 相关的错**
+安装脚本已自动加 `-DCB_NO_SLEEP` 重试。手动编译时：
+
+```sh
+clang -O2 -DCB_NO_SLEEP ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm
+```
+
+**`candybag: command not found`**
+
+```sh
+ls -l ~/Documents/bin/
+chmod +x ~/Documents/bin/candybag.wasm
+```
+
+**`ba` 报找不到视频**
+视频必须在 `~/Documents/badapple.mp4`，`ba` 会自动 `cd` 到那里。
+
+**画面折行 / 只剩几列**
+`ba` 会读终端列数自动缩放；如果还是不对，`ba --width 40` 手动压一下。
+
+**想进官方源（让别人 `pkg install candybag`）**
+`pkg` 只认仓库根目录下 `名字.wasm` 形式的预编译文件。需要你把 `candybag.wasm` 也放上去，然后给 [holzschu/a-Shell-commands](https://github.com/holzschu/a-Shell-commands) 提 PR。
