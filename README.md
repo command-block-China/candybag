@@ -36,29 +36,36 @@
 
 ---
 
-## 路线 B：GitHub 仓库 + 联网安装
+## 路线 B：联网安装（仓库已建好）
 
-适合：想分享给别人，或者以后想改代码自动更新。
+仓库：<https://github.com/command-block-China/candybag>（public，main 分支）
 
-1. 新建一个 public 仓库，根目录放：`candybag.c`、`ba`、`badapple`、`badapple.py`、`badapple.mp4`、`install.sh`、`README.md`；
-2. 打开 `install.sh`，把第 8 行的 `REPO="USER/REPO"` 改成你的用户名和仓库名；
-3. 提交后，在 a-shell 里：
+在 a-Shell 里三选一，哪条通就用哪条：
 
-   ```sh
-   curl -L https://raw.githubusercontent.com/你的用户名/你的仓库名/master/install.sh | sh
-   ```
+```sh
+# 1. 直连（国内可能连不上）
+curl -L https://raw.githubusercontent.com/command-block-China/candybag/main/install.sh | sh
 
-### 关于国内网络
+# 2. jsDelivr CDN（国内一般能通）
+curl -L https://cdn.jsdelivr.net/gh/command-block-China/candybag@main/install.sh | sh
 
-`raw.githubusercontent.com` 在国内经常连不上，所以 `install.sh` 里的 `MIRRORS` 会按顺序自动试四个源：
-
-```
-raw.githubusercontent.com  →  cdn.jsdelivr.net/gh  →  ghproxy.net  →  gh-proxy.com
+# 3. gh-proxy 反代（国内一般能通）
+curl -L https://gh-proxy.com/https://raw.githubusercontent.com/command-block-China/candybag/main/install.sh | sh
 ```
 
-哪一个先通就用哪一个，脚本会打印实际生效的镜像。四个全挂就走路线 A。
+`install.sh` 内部还会再自动试一遍这四个源（直连 → jsDelivr → gh-proxy → ghproxy），
+哪一个先通就用哪一个，并打印实际生效的镜像；镜像返回的 404/500 错误页会被识别出来跳过，不会当成文件写进系统。
 
-> 13.8MB 的视频走镜像会慢。想快就把 `badapple.mp4` 传到仓库的 **Releases**，然后手动 `curl -o ~/Documents/badapple.mp4 <Release 链接>`，其余文件用脚本装。
+### 改代码后怎么更新
+
+本地改完 `candybag.c`，重新 push 或者网页上传覆盖，然后：
+
+```sh
+clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm   # 或重跑 install.sh
+```
+
+> 13.8MB 的视频走镜像会慢。想快就把 `badapple.mp4` 传到仓库的 **Releases**，
+> 然后手动 `curl -o ~/Documents/badapple.mp4 <Release 链接>`，其余文件用脚本装。
 
 ---
 
