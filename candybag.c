@@ -438,6 +438,77 @@ static void egg_weather(void) {
     line();
 }
 
+
+/* 18. 耶！撒彩带 ------------------------------------------------------- */
+static void egg_yay(void) {
+    enum { ROWS = 16, COLS = 52, N = 60 };
+    static unsigned char cbuf[ROWS][COLS];
+    static char gbuf[ROWS][COLS];
+    static float fx[N], fy[N], vy[N];
+    static int ci[N];
+    static const char glyph[] = "*+oxv.";
+    static const char *col[6] = {RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN};
+    char out[COLS * 10 + 64];
+
+    srand((unsigned)time(NULL));
+    for (int i = 0; i < N; i++) {
+        fx[i] = 1.0f + (float)(rand() % (COLS - 3));
+        fy[i] = -(float)(rand() % 18);                  /* 从屏幕上方陆续落下 */
+        vy[i] = 0.18f + (float)(rand() % 45) / 200.0f;  /* 0.18~0.40 行/帧：慢 */
+        ci[i] = rand() % 6;
+    }
+
+    printf(ESC "[2J" ESC "[H" ESC "[?25l");
+    printf(BOLD YELLOW "   \\o/    \\o/    \\o/     耶！！！" RESET "\n");
+    printf(DIM "   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" RESET "\n");
+
+    for (int f = 0; f < 52; f++) {
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < COLS; c++) { cbuf[r][c] = 0; gbuf[r][c] = ' '; }
+
+        for (int i = 0; i < N; i++) {
+            fy[i] += vy[i];
+            fx[i] += ((float)((rand() % 5) - 2)) * 0.12f;   /* 左右轻轻飘 */
+            if (fx[i] < 0.0f) fx[i] = 0.0f;
+            if (fx[i] > (float)(COLS - 1)) fx[i] = (float)(COLS - 1);
+            if (fy[i] > (float)(ROWS - 1)) fy[i] = (float)(ROWS - 1);
+
+            int r = (int)fy[i], c = (int)fx[i];
+            if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                gbuf[r][c] = glyph[ci[i] % 6];
+                cbuf[r][c] = (unsigned char)(ci[i] + 1);
+            }
+        }
+
+        if (f) printf(ESC "[%dA", ROWS);   /* 回到彩带区域顶部重画 */
+        for (int r = 0; r < ROWS; r++) {
+            int k = 0, last = 0;
+            for (int c = 0; c < COLS; c++) {
+                int cc = cbuf[r][c];
+                if (cc != last) {
+                    const char *e = (cc == 0) ? (ESC "[0m") : col[cc - 1];
+                    for (int q = 0; e[q]; q++) out[k++] = e[q];
+                    last = cc;
+                }
+                out[k++] = gbuf[r][c];
+            }
+            if (last != 0) {
+                const char *e = ESC "[0m";
+                for (int q = 0; e[q]; q++) out[k++] = e[q];
+            }
+            out[k++] = '\n';
+            out[k] = 0;
+            fputs(out, stdout);
+        }
+        fflush(stdout);
+        msleep(105);
+    }
+    printf("\n" BOLD MAGENTA "  耶！彩带飘完了，地上有点乱。" RESET "\n");
+    printf(DIM "  （虚拟彩带，不用扫。）" RESET "\n");
+    printf(ESC "[?25h");
+    line();
+}
+
 static void show_list(void) {
     printf("\n" BOLD "candybag" RESET " —— 一个装满彩蛋的命令行口袋\n\n");
     printf("  ghost      幽灵终端：假装有人路过\n");
@@ -456,6 +527,7 @@ static void show_list(void) {
     printf("  luck       今日运势（按日期固定）\n");
     printf("  crt        关机特效\n");
     printf("  weather    终端市天气预报\n");
+    printf("  yay        撒彩带（耶！）\n");
     printf("  random     随机触发一个彩蛋\n");
     printf("  list       显示这个菜单\n");
     printf("  help       用法说明\n\n");
@@ -466,7 +538,7 @@ static void show_list(void) {
 static void show_help(void) {
     printf("\n用法：candybag <子命令>\n\n");
     printf("  ghost | potato | crash | wisdom | secret | roulette | matrix\n");
-    printf("  hack | train | coffee | coin | dice | progress | luck | crt | weather\n");
+    printf("  hack | train | coffee | coin | dice | progress | luck | crt | weather | yay\n");
     printf("  random   随机触发一个彩蛋\n");
     printf("  list     列出全部彩蛋\n");
     printf("  help     显示这段帮助\n\n");
@@ -492,6 +564,14 @@ static int dispatch(const char *name) {
     if (!strcmp(name, "luck"))     { egg_luck();     return 1; }
     if (!strcmp(name, "crt"))      { egg_crt();      return 1; }
     if (!strcmp(name, "weather"))  { egg_weather();  return 1; }
+    if (!strcmp(name, "yay") || !strcmp(name, "yeah") || !strcmp(name, "confetti")) {
+        egg_yay(); return 1;
+    }
+    if (!strcmp(name, "maze")) {
+        printf("\n迷宫是交互式的,在 WASM 里跑不了,请直接输入:\n\n  " BOLD "maze" RESET "\n\n");
+        line();
+        return 1;
+    }
     if (!strcmp(name, "ba") || !strcmp(name, "badapple")) {
         egg_badapple_hint(); return 1;
     }
@@ -506,7 +586,7 @@ int main(int argc, char **argv) {
     static const char *eggs[] = {
         "ghost", "potato", "crash", "wisdom", "secret", "roulette", "matrix",
         "hack", "train", "coffee", "coin", "dice", "progress", "luck", "crt",
-        "weather"
+        "weather", "yay"
     };
     int egg_n = (int)(sizeof(eggs) / sizeof(eggs[0]));
 

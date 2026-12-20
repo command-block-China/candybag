@@ -10,6 +10,8 @@
 | `candybag.wasm` | 编译产物，**在设备上用 clang 编译**，不用你本地编 | `~/Documents/bin/candybag.wasm` |
 | `ba` | Bad Apple 启动器（shell 脚本） | `~/Documents/bin/ba` |
 | `badapple` | `ba` 的别名 | `~/Documents/bin/badapple` |
+| `maze` | 极光迷宫启动器 | `~/Documents/bin/maze` |
+| `maze.py` | 极光迷宫本体（会自动判断单键/指令模式） | `~/Documents/maze.py` |
 | `badapple.py` | 字符动画播放器（音轨、终端宽度都修过了） | `~/Documents/badapple.py` |
 | `badapple.mp4` | 视频（512×384, 30fps, 219 秒, 13.8MB） | `~/Documents/badapple.mp4` |
 | `install_local.sh` | **离线安装**：文件已在手机上，一点网都不用 | 不用装，跑一次 |
@@ -23,7 +25,7 @@
 
 适合：文件已经在这台手机上，或者 GitHub 打不开。
 
-1. 把 `candybag.c`、`ba`、`badapple`、`badapple.py`、`badapple.mp4`、`install_local.sh` 下载到手机；
+1. 把 `candybag.c`、`ba`、`badapple`、`maze`、`badapple.py`、`maze.py`、`badapple.mp4`、`install_local.sh` 下载到手机；
 2. 打开「文件」App → 「我的 iPhone」→ **a-Shell** → 进入 `Documents`，把上面这些全丢进去；
 3. 回到 a-Shell，敲：
 
@@ -91,8 +93,10 @@ clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm   # 或重跑 
 | `candybag luck` | 今日运势，种子是当天日期，一天内稳定 |
 | `candybag crt` | 老式显示器关机的收缩特效 |
 | `candybag weather` | 终端市天气预报 |
+| `candybag yay` | 撒彩带，从屏幕上方慢慢飘落（别名 `yeah` / `confetti`） |
 | `candybag badapple` | 提示你改用 `ba`（WASM 跑不了 python） |
 | `ba` / `badapple` | Bad Apple 字符动画 |
+| `maze` | 极光迷宫小游戏（WASD 走迷宫，R 重开，L 改大小） |
 
 所有彩蛋都有停顿和逐字输出，不是一下子糊满屏幕。
 

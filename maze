@@ -1,0 +1,13 @@
+#!/bin/sh
+# maze —— 极光迷宫（a-shell 终端小游戏）
+DOC="$HOME/Documents"
+PY="$DOC/maze.py"
+
+if [ ! -f "$PY" ]; then
+    echo "找不到 $PY"
+    echo "请重新运行 install.sh，或把 maze.py 放到 ~/Documents/ 下。"
+    exit 1
+fi
+
+cd "$DOC" || exit 1
+exec python3 "$PY" "$@"

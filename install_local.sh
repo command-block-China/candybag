@@ -45,8 +45,8 @@ if [ -f "$DOC/candybag.c" ]; then
     fi
 fi
 
-# ---------- 3. ba / badapple ----------
-for cmd in ba badapple; do
+# ---------- 3. ba / badapple / maze ----------
+for cmd in ba badapple maze; do
     if [ -f "$HERE/$cmd" ]; then
         cp "$HERE/$cmd" "$BIN/$cmd"
         chmod +x "$BIN/$cmd"
@@ -56,13 +56,15 @@ for cmd in ba badapple; do
     fi
 done
 
-# ---------- 4. badapple.py ----------
-if [ -f "$HERE/badapple.py" ]; then
-    cp "$HERE/badapple.py" "$DOC/badapple.py"
-    ok "badapple.py -> ~/Documents/badapple.py"
-else
-    warn "缺少 badapple.py"
-fi
+# ---------- 4. badapple.py / maze.py ----------
+for pyf in badapple.py maze.py; do
+    if [ -f "$HERE/$pyf" ]; then
+        cp "$HERE/$pyf" "$DOC/$pyf"
+        ok "$pyf -> ~/Documents/$pyf"
+    else
+        warn "缺少 $pyf"
+    fi
+done
 
 # ---------- 5. 视频 ----------
 if [ -f "$HERE/badapple.mp4" ]; then
@@ -86,5 +88,6 @@ echo
 say "装完了，试试："
 echo "    candybag list      # 全部彩蛋"
 echo "    candybag           # 随机来一个"
-echo "    candybag ghost     # 幽灵终端"
+echo "    candybag yay       # 撒彩带"
+echo "    maze               # 极光迷宫"
 echo "    ba                 # Bad Apple（首次要等 1-2 分钟转换）"
