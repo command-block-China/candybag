@@ -7,7 +7,9 @@
 | 文件 | 作用 | 装到哪 |
 |---|---|---|
 | `candybag.c` | 全部彩蛋的源码（单文件） | `~/Documents/candybag.c` |
-| `candybag.wasm` | 编译产物，**在设备上用 clang 编译**，不用你本地编 | `~/Documents/bin/candybag.wasm` |
+| `candybag` | 启动器：**优先用 Python 版**，没有才退回 wasm | `~/Documents/bin/candybag` |
+| `candybag.py` | 彩蛋本体（纯 Python，不需要编译，推荐主力） | `~/Documents/candybag.py` |
+| `candybag.wasm` | 可选：用 clang 在设备上编译的 wasm 版 | `~/Documents/bin/candybag.wasm` |
 | `ba` | Bad Apple 启动器（shell 脚本） | `~/Documents/bin/ba` |
 | `badapple` | `ba` 的别名 | `~/Documents/bin/badapple` |
 | `maze` | 极光迷宫启动器 | `~/Documents/bin/maze` |
@@ -99,6 +101,21 @@ clang -O2 ~/Documents/candybag.c -o ~/Documents/bin/candybag.wasm   # 或重跑 
 | `maze` | 极光迷宫小游戏（WASD 走迷宫，R 重开，L 改大小） |
 
 所有彩蛋都有停顿和逐字输出，不是一下子糊满屏幕。
+
+**想跑 WebAssembly 版**（默认走 Python，因为它永远不会因为编译失败而消失）：
+
+```
+CB_USE_WASM=1 candybag list
+```
+
+**`candybag: command not found` 怎么办**（两种原因，一条命令区分）：
+
+```
+ls -l ~/Documents/bin ; echo "PATH=$PATH"
+```
+
+- `bin` 里没有 `candybag` → 没装上，重跑 `sh ~/Documents/install.sh`
+- 有 `candybag` 但 PATH 里没有 `~/Documents/bin` → 敲 `export PATH="$HOME/Documents/bin:$PATH"`
 
 ## Bad Apple 的可调参数
 
