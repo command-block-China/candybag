@@ -10,12 +10,14 @@ BRANCH="main"
 
 # ---------------------------------------------------------------
 # 国内网络下 raw.githubusercontent.com 经常打不开，所以按顺序试这几个镜像：
-# 直连 → jsDelivr → gh-proxy → ghproxy
+# github(无缓存) → jsDelivr → raw(有缓存) → gh-proxy
+# 注意顺序：raw.githubusercontent.com 有 CDN 缓存，刚提交的文件要好几分钟才更新，
+# 所以把 github.com/.../raw/refs/heads/... 放第一位，它不走那层缓存。
 MIRRORS="
-https://raw.githubusercontent.com/$REPO/$BRANCH
+https://github.com/$REPO/raw/refs/heads/$BRANCH
 https://cdn.jsdelivr.net/gh/$REPO@$BRANCH
+https://raw.githubusercontent.com/$REPO/$BRANCH
 https://gh-proxy.com/https://raw.githubusercontent.com/$REPO/$BRANCH
-https://ghproxy.net/https://raw.githubusercontent.com/$REPO/$BRANCH
 "
 # ---------------------------------------------------------------
 
