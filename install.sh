@@ -36,7 +36,7 @@ fetch() {
         rm -f "$_dest"
         curl -L --max-time 90 -o "$_dest" "$_m/$_name" 2>/dev/null
         # 镜像挂了会返回 404/500 的 HTML 页面，别把它当文件
-        if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|500:|error)' "$_dest"; then
+        if [ -s "$_dest" ] && ! grep -qiE '^ *(<!doctype|<html|404:|500:|error|Couldn.t find|Failed to resolve|Package size exceeded)' "$_dest"; then
             ok "$_name（来自 $_m）"
             return 0
         fi
@@ -89,8 +89,9 @@ if [ -f "$DOC/candybag.c" ]; then
         if build_wasm; then
             chmod +x "$BIN/candybag.wasm"
         else
+            warn "wasm 没编出来 —— 不影响使用，等一下会装 Python 版 candybag"
             if [ -s "$DOC/.cb_build.log" ]; then
-                warn "编译没成功，日志最后 10 行："
+                warn "编译日志最后 10 行（想看原因就看）："
                 tail -10 "$DOC/.cb_build.log"
             else
                 warn "编译器没报错，但产物不是 wasm（目标架构不对）"
@@ -101,6 +102,12 @@ if [ -f "$DOC/candybag.c" ]; then
         warn "找不到 clang（a-Shell 一般自带；精简版先 pkg install clang）"
     fi
 fi
+
+# ---------- 2c. candybag 本体（python 版，不依赖编译）----------
+say "取 candybag.py / candybag"
+fetch candybag.py "$DOC/candybag.py"
+fetch candybag "$BIN/candybag"
+chmod +x "$BIN/candybag" 2>/dev/null
 
 # ---------- 3. ba / badapple ----------
 say "取 ba / badapple"
