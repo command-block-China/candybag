@@ -162,3 +162,40 @@ chmod +x ~/Documents/bin/candybag.wasm
 
 **想进官方源（让别人 `pkg install candybag`）**
 `pkg` 只认仓库根目录下 `名字.wasm` 形式的预编译文件。需要你把 `candybag.wasm` 也放上去，然后给 [holzschu/a-Shell-commands](https://github.com/holzschu/a-Shell-commands) 提 PR。
+
+---
+
+## 装不上怎么办（a-Shell 常见坑）
+
+**坑 1：`curl ... | sh` 在 a-Shell 里用不了** —— a-Shell 的 `sh` 只接受文件名参数，不吃管道。必须分两步：
+
+```
+cd ~/Documents
+curl -L -o install.sh https://raw.githubusercontent.com/command-block-China/candybag/main/install.sh
+sh install.sh
+```
+
+**坑 2：GitHub 打不开。** 换成镜像下载同一份 `install.sh`，再 `sh install.sh`：
+
+```
+curl -L -o install.sh https://cdn.jsdelivr.net/gh/command-block-China/candybag@main/install.sh
+# 或
+curl -L -o install.sh https://gh-proxy.com/https://raw.githubusercontent.com/command-block-China/candybag/main/install.sh
+```
+
+**坑 3：一点网都不想用。** 用完整包（zip 或 tar.gz），解压到 `~/Documents`，然后：
+
+```
+cd ~/Documents
+sh install_local.sh
+```
+
+**坑 4：`curl` 也报错 / 只有 Safari 能上网。** 在 Safari 里下载完整包 → 文件 App 里点一下解压 → 长按全选「移动」到「我的 iPhone → a-Shell → Documents」→ 回到 a-Shell 执行 `sh install_local.sh`。
+
+**排错三连（把输出发我就能定位）：**
+
+```
+which curl sh python3 clang unzip tar
+curl -sIL https://raw.githubusercontent.com/command-block-China/candybag/main/install.sh | head -3
+python3 -c 'import sys;print(sys.version)'
+```
